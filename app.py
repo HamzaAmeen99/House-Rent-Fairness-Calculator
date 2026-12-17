@@ -132,6 +132,8 @@ def health():
     """Health check endpoint"""
     return jsonify({'status': 'Model server is running', 'model_loaded': model is not None}), 200
 
+load_model()
+
 if __name__ == '__main__':
     try:
         load_model()
