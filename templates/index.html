@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>House Rent Fairness Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header Section -->
+    <header class="gradient-bg text-white py-12">
+        <div class="max-w-4xl mx-auto px-4">
+            <h1 class="text-4xl font-bold mb-2">🏠 Rent Fairness Calculator</h1>
+            <p class="text-indigo-100">Predict fair rental prices using advanced machine learning</p>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-4xl mx-auto px-4 py-12">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Form Section -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-lg shadow-lg p-8">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">Property Details</h2>
+                    
+                    <form id="predictionForm" class="space-y-6">
+                        <!-- Bedrooms Input -->
+                        <div>
+                            <label for="bedrooms" class="block text-sm font-semibold text-gray-700 mb-2">
+                                Number of Bedrooms
+                            </label>
+                            <input 
+                                type="number" 
+                                id="bedrooms" 
+                                name="bedrooms" 
+                                min="0" 
+                                step="1"
+                                placeholder="e.g., 4" 
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition"
+                                required
+                            >
+                        </div>
+
+                        <!-- Baths Input -->
+                        <div>
+                            <label for="baths" class="block text-sm font-semibold text-gray-700 mb-2">
+                                Number of Bathrooms
+                            </label>
+                            <input 
+                                type="number" 
+                                id="baths" 
+                                name="baths" 
+                                min="0" 
+                                step="1"
+                                placeholder="e.g., 2" 
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition"
+                                required
+                            >
+                        </div>
+
+                        <!-- Size Input -->
+                        <div>
+                            <label for="size" class="block text-sm font-semibold text-gray-700 mb-2">
+                                Size (Square Feet)
+                            </label>
+                            <input 
+                                type="number" 
+                                id="size" 
+                                name="size" 
+                                min="0"
+                                placeholder="e.g., 3000" 
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition"
+                                required
+                            >
+                        </div>
+
+                        <!-- Asking Price Input (Optional) -->
+                        <div>
+                            <label for="askingPrice" class="block text-sm font-semibold text-gray-700 mb-2">
+                                Asking Price (Optional)
+                            </label>
+                            <input 
+                                type="number" 
+                                id="askingPrice" 
+                                name="askingPrice" 
+                                min="0" 
+                                step="1000"
+                                placeholder="e.g., 80000 (leave blank to skip fairness analysis)" 
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition"
+                            >
+                            <p class="text-xs text-gray-500 mt-1">💡 Tip: Enter asking price to compare with market prediction</p>
+                        </div>
+
+                        <!-- Location Dropdown -->
+                        <div>
+                            <label for="location" class="block text-sm font-semibold text-gray-700 mb-2">
+                                Location
+                            </label>
+                            <select 
+                                id="location" 
+                                name="location" 
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition bg-white"
+                                required
+                            >
+                                <option value="">-- Select a Location --</option>
+                                {% for loc in locations %}
+                                    <option value="{{ loc }}">{{ loc }}</option>
+                                {% endfor %}
+                            </select>
+                            <p class="text-xs text-gray-500 mt-1">📍 Select your property location from the list</p>
+                        </div>
+
+                        <!-- Furnished Toggle -->
+                        <div class="flex items-center space-x-4">
+                            <label class="text-sm font-semibold text-gray-700">Is the property furnished?</label>
+                            <div class="flex space-x-4">
+                                <label class="flex items-center cursor-pointer">
+                                    <input 
+                                        type="radio" 
+                                        name="is_furnished" 
+                                        value="false" 
+                                        class="w-4 h-4 text-indigo-600"
+                                        checked
+                                    >
+                                    <span class="ml-2 text-gray-700">No</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer">
+                                    <input 
+                                        type="radio" 
+                                        name="is_furnished" 
+                                        value="true" 
+                                        class="w-4 h-4 text-indigo-600"
+                                    >
+                                    <span class="ml-2 text-gray-700">Yes</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button 
+                            type="submit" 
+                            class="w-full gradient-bg text-white font-bold py-3 rounded-lg hover:shadow-lg transition duration-200 transform hover:scale-105"
+                        >
+                            💰 Estimate Price
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="lg:col-span-1">
+                <div id="resultContainer" class="bg-white rounded-lg shadow-lg p-8 hidden fade-in">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">Results</h2>
+                    
+                    <div id="loadingSpinner" class="flex justify-center items-center hidden">
+                        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
+                    </div>
+
+                    <div id="resultContent" class="space-y-4">
+                        <div class="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-lg p-6 border-l-4 border-indigo-600">
+                            <p class="text-sm text-gray-600 mb-1">Estimated Market Value</p>
+                            <p id="estimatedPrice" class="text-4xl font-bold text-indigo-600">Rs. 0</p>
+                        </div>
+
+                        <div id="inputSummary" class="space-y-3 bg-gray-50 p-4 rounded-lg">
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-600">Bedrooms:</span>
+                                <span id="summaryBeds" class="font-semibold text-gray-800">-</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-600">Bathrooms:</span>
+                                <span id="summaryBaths" class="font-semibold text-gray-800">-</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-600">Size (sqft):</span>
+                                <span id="summarySize" class="font-semibold text-gray-800">-</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-600">Location:</span>
+                                <span id="summaryLocation" class="font-semibold text-gray-800">-</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-600">Furnished:</span>
+                                <span id="summaryFurnished" class="font-semibold text-gray-800">-</span>
+                            </div>
+                        </div>
+
+                        <!-- Fairness Assessment -->
+                        <div id="fairnessContainer" class="hidden mt-4">
+                            <div id="fairnessMessage" class="p-4 rounded-lg border-l-4 font-semibold text-white text-center"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Error Message Container -->
+                <div id="errorContainer" class="bg-red-50 border-l-4 border-red-600 rounded-lg p-6 hidden fade-in">
+                    <p class="text-red-700 font-semibold mb-2">⚠️ Error</p>
+                    <p id="errorMessage" class="text-red-600 text-sm"></p>
+                </div>
+
+                <!-- Initial State Message -->
+                <div id="initialMessage" class="bg-indigo-50 border-l-4 border-indigo-600 rounded-lg p-6">
+                    <p class="text-indigo-700 font-semibold mb-2">👋 Getting Started</p>
+                    <p class="text-indigo-600 text-sm">Fill out the property details on the left and click "Estimate Price" to see the predicted rental value.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-gray-300 py-6 mt-12">
+        <div class="max-w-4xl mx-auto px-4 text-center">
+            <p>🔬 Powered by Machine Learning | Ridge Regression Model with Log-Transformed Features</p>
+            <p class="text-xs text-gray-500 mt-2">© 2026 House Rent Fairness Calculator</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        const form = document.getElementById('predictionForm');
+        const resultContainer = document.getElementById('resultContainer');
+        const errorContainer = document.getElementById('errorContainer');
+        const initialMessage = document.getElementById('initialMessage');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const resultContent = document.getElementById('resultContent');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Hide initial message and show loading
+            initialMessage.classList.add('hidden');
+            errorContainer.classList.add('hidden');
+            resultContainer.classList.remove('hidden');
+            resultContent.classList.add('hidden');
+            loadingSpinner.classList.remove('hidden');
+
+            // Gather form data
+            const bedrooms = parseInt(document.getElementById('bedrooms').value);
+            const baths = parseInt(document.getElementById('baths').value);
+            const size = parseInt(document.getElementById('size').value);
+            const location = document.getElementById('location').value;
+            const is_furnished = document.querySelector('input[name="is_furnished"]:checked').value === 'true';
+            const askingPrice = document.getElementById('askingPrice').value ? parseFloat(document.getElementById('askingPrice').value) : null;
+
+            // Validate inputs
+            if (!bedrooms || !baths || !size || !location) {
+                showError('Please fill out all fields.');
+                return;
+            }
+
+            if (bedrooms < 0 || baths < 0 || size < 0) {
+                showError('Bedrooms, Baths, and Size must be positive numbers.');
+                return;
+            }
+
+            try {
+                // Send request to backend
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        bedrooms,
+                        baths,
+                        size,
+                        location,
+                        is_furnished
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    // Display results
+                    loadingSpinner.classList.add('hidden');
+                    resultContent.classList.remove('hidden');
+                    
+                    document.getElementById('estimatedPrice').textContent = 
+                        `Rs. ${Math.round(data.predicted_price).toLocaleString('en-PK', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+                    
+                    document.getElementById('summaryBeds').textContent = data.input.bedrooms;
+                    document.getElementById('summaryBaths').textContent = data.input.baths;
+                    document.getElementById('summarySize').textContent = `${data.input.size} sqft`;
+                    document.getElementById('summaryLocation').textContent = data.input.location;
+                    document.getElementById('summaryFurnished').textContent = data.input.is_furnished ? 'Yes' : 'No';
+                    
+                    // Display fairness assessment if asking price was provided
+                    if (askingPrice) {
+                        displayFairnessAssessment(askingPrice, data.predicted_price);
+                    } else {
+                        document.getElementById('fairnessContainer').classList.add('hidden');
+                    }
+                } else {
+                    showError(data.error || 'An error occurred while making the prediction.');
+                }
+            } catch (error) {
+                showError(`Network error: ${error.message}`);
+            }
+        });
+
+        function showError(message) {
+            loadingSpinner.classList.add('hidden');
+            resultContent.classList.add('hidden');
+            resultContainer.classList.add('hidden');
+            errorContainer.classList.remove('hidden');
+            document.getElementById('errorMessage').textContent = message;
+        }
+
+        function displayFairnessAssessment(askingPrice, predictedPrice) {
+            const fairnessContainer = document.getElementById('fairnessContainer');
+            const fairnessMessage = document.getElementById('fairnessMessage');
+            
+            const difference = ((askingPrice - predictedPrice) / predictedPrice) * 100;
+            let message = '';
+            let bgColor = '';
+            let emoji = '';
+
+            if (difference >= -14.5 && difference <= 14.5) {
+                message = `✅ Fair Market Value (${difference > 0 ? '+' : ''}${difference.toFixed(1)}%)`;
+                bgColor = 'bg-green-600';
+                emoji = '💚';
+            } else if (difference > 14.5 && difference <= 32.6) {
+                message = `⚠️ Slightly Overpriced (+${difference.toFixed(1)}%)`;
+                bgColor = 'bg-yellow-600';
+                emoji = '🟡';
+            } else if (difference > 32.6) {
+                message = `🔴 Highly Overpriced (+${difference.toFixed(1)}%)`;
+                bgColor = 'bg-red-600';
+                emoji = '❌';
+            } else if (difference < -14.5 && difference >= -30) {
+                message = `🎉 Great Deal! (${difference.toFixed(1)}%)`;
+                bgColor = 'bg-blue-600';
+                emoji = '🎁';
+            } else if (difference < -30) {
+                message = `😱 Suspiciously Cheap! (${difference.toFixed(1)}%)`;
+                bgColor = 'bg-purple-600';
+                emoji = '🚨';
+            }
+
+            fairnessMessage.textContent = `${emoji} ${message}`;
+            fairnessMessage.className = `p-4 rounded-lg border-l-4 font-semibold text-white text-center ${bgColor} border-l-4`;
+            fairnessContainer.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
